@@ -13,6 +13,7 @@ const response=await login({email,password});
     localStorage.setItem("email",data.email);
     localStorage.setItem("token",data.token);
     localStorage.setItem("role",data.role);
+    // localStorage.setItem("name",response.data.FullName)
     alert(data.message);
     navigate("/dashboard");
     }catch(error){
@@ -35,6 +36,7 @@ return(
 <input type="password" placeholder="Enter Password" className="form-control mb-3" value={password} onChange={(e)=>setPassword(e.target.value)}/>
 <input type="submit" className="btn btn-primary w-100" value='Login'/>
 </form>
+<Link className="text-left mt-3" to='/forgotPassword'>forgotPassword</Link>
 <p className="text-center mt-3">Don't have an account ? {' '}
 <Link to='/register'>Register</Link></p>
             </div>

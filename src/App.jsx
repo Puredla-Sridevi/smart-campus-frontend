@@ -8,6 +8,9 @@ import { ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute';
 import { VerifyOtp } from './pages/VerifyOtp/VerifyOtp';
 import { Forgotpassword } from './pages/ForgotPassword/ForgotPassword';
 import { ResetPassword } from './pages/ResetPassword/ResetPassword';
+import { CreateComplaint } from './pages/CreateComplaint/CreateComplaint';
+import { MyComplaints } from './pages/Complaints/MyComplaints';
+import { ComplaintDetails } from './pages/ComplaintDetails/ComplaintDetails';
 function App() {
   return(
     <div className='container'>
@@ -17,6 +20,9 @@ function App() {
      <Route path='/verifyOtp' element={<VerifyOtp />}></Route>
      <Route path="/forgotPassword" element={<Forgotpassword/>} />
      <Route path='/resetPassword' element={<ResetPassword/>} />
+     <Route path='/createComplaint' element={<CreateComplaint/>}/>
+     <Route path='/myComplaints' element={<MyComplaints/>}/>
+     <Route path='/complaint/:id' element={<ComplaintDetails/>}/>
      <Route element={<ProtectedRoute/>}> <Route path="/dashboard" element={<DashBoard />}></Route>
 </Route>
     </Routes>
