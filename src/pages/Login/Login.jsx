@@ -15,7 +15,19 @@ const response=await login({email,password});
     localStorage.setItem("role",data.role);
     // localStorage.setItem("name",response.data.FullName)
     alert(data.message);
-    navigate("/dashboard");
+    if(localStorage.getItem("role")==="ROLE_STAFF"){
+        navigate("/staff/dashboard");
+        return;
+    }
+    if(localStorage.getItem("role")==="ROLE_STUDENT"){
+  navigate("/dashboard");
+  return;
+    }
+    if(localStorage.getItem("role")==="ROLE_ADMIN"){
+        navigate("/admin/dashboard");
+        return;
+    }
+  
     }catch(error){
         const errors=error.response.data;
         const firstError=Object.values(errors)[0];

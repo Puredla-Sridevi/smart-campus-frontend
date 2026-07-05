@@ -11,6 +11,13 @@ import { ResetPassword } from './pages/ResetPassword/ResetPassword';
 import { CreateComplaint } from './pages/CreateComplaint/CreateComplaint';
 import { MyComplaints } from './pages/Complaints/MyComplaints';
 import { ComplaintDetails } from './pages/ComplaintDetails/ComplaintDetails';
+import { StaffDashBoard } from './pages/Dashboard/StaffDashboard';
+import { AssignedComplaints } from './pages/Complaints/AssignedComplaints';
+import { StaffComplaintDetails } from './pages/ComplaintDetails/StaffComplaintDetails';
+import { AdminDashboard } from './pages/Dashboard/AdminDashboard';
+import { AllComplaints } from './pages/Complaints/AllComplaints';
+import { AdminComplaintDetails } from './pages/ComplaintDetails/AdminComplaintDetails';
+import { StaffManagement } from './pages/admin/StaffManagement';
 function App() {
   return(
     <div className='container'>
@@ -23,8 +30,18 @@ function App() {
      <Route path='/createComplaint' element={<CreateComplaint/>}/>
      <Route path='/myComplaints' element={<MyComplaints/>}/>
      <Route path='/complaint/:id' element={<ComplaintDetails/>}/>
+    <Route element={<ProtectedRoute/>}><Route path='/staff/dashboard' element={<StaffDashBoard/>}/>
+</Route>
      <Route element={<ProtectedRoute/>}> <Route path="/dashboard" element={<DashBoard />}></Route>
 </Route>
+<Route element={<ProtectedRoute/>}> <Route path="/admin/dashboard" element={<AdminDashboard/>}></Route>
+</Route>
+<Route path='/staff/assignedComplaints' element={<AssignedComplaints/>}/>
+<Route path='/staff/assignedComplaint/:id' element={<StaffComplaintDetails/>}/>
+<Route path='/admin/dashboard' element={<AdminDashboard/>}/>
+<Route path='/admin/allComplaints' element={<AllComplaints/>}/>
+<Route path='/admin/complaintDetails/:id' element={<AdminComplaintDetails/>}/>
+<Route path='/admin/allStaff' element={<StaffManagement/>}/>
     </Routes>
     </div>
     
