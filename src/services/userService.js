@@ -5,4 +5,10 @@ const getStaff=(page=0)=>{
 const createStaff=(StaffData)=>{
     return api.post("/users/admin/staff",StaffData)
 }
-export {getStaff,createStaff};
+const blockUser=(id,blockedData)=>{
+    return api.put(`/users/${id}/block`,blockedData);
+}
+const getStudents=()=>{
+    return api.get("/users/admin/student");
+}
+export {getStaff,createStaff,blockUser,getStudents};

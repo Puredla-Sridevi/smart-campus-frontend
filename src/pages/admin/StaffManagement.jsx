@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { getStaff } from "../../services/userService"
+import { blockUser, getStaff } from "../../services/userService"
 import { useNavigate } from "react-router-dom";
 
 export const StaffManagement=()=>{
@@ -8,6 +8,27 @@ export const StaffManagement=()=>{
     const navigate=useNavigate();
     const [staffList,setStaffList]=useState([]);
     const [isLoading,setIsLoading]=useState(true);
+    const handleBlockUser=async (e)=>{
+        try{
+const response=await blockUser(e.id,{"blocked":!(e.blocked)});
+setStaffList(staffList.map((staff)=>{return (staff.id===e.id ? {...staff,"blocked":response.data.blocked}: staff)}));
+        }catch(error){
+            if(error.response?.status===401){
+                    alert("Please Login")
+                    navigate("/login");
+                    return;
+                }
+                if(error.response?.status===403){
+                   alert("Access Denied")
+                    navigate("/login");
+                    return;
+                }
+                const errors=error.response.data;
+                const firstError=Object.values(errors)[0];
+                alert(firstError);
+        }
+
+    }
     useEffect(()=>{
         const fetchStaff=async ()=>{
             try{
@@ -53,6 +74,7 @@ export const StaffManagement=()=>{
                             <th className="text-primary text-center">Email</th>
                             <th className="text-primary text-center">Role</th>
                             <th className="text-primary text-center">Blocked</th>
+                            <th className="text-primary text-center">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -65,6 +87,7 @@ export const StaffManagement=()=>{
                                         <td>{staff.email}</td>
                                         <td>{staff.role}</td>
                                         <td>{staff.blocked ? <span className="badge bg-danger">Blocked</span> : <span className="badge bg-success">Active</span>}</td>
+                                        <td>{staff.blocked ? <button className="btn btn-success" onClick={()=>handleBlockUser(staff)}>UnBlock</button> : <button className="btn btn-danger" onClick={()=>handleBlockUser(staff)}>Block</button>}</td>
                                     </tr>
                                     )
                                     

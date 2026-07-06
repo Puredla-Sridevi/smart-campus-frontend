@@ -18,6 +18,7 @@ import { AdminDashboard } from './pages/Dashboard/AdminDashboard';
 import { AllComplaints } from './pages/Complaints/AllComplaints';
 import { AdminComplaintDetails } from './pages/ComplaintDetails/AdminComplaintDetails';
 import { StaffManagement } from './pages/admin/StaffManagement';
+import { StudentManagement } from './pages/admin/StudentManagement';
 function App() {
   return(
     <div className='container'>
@@ -42,6 +43,7 @@ function App() {
 <Route path='/admin/allComplaints' element={<AllComplaints/>}/>
 <Route path='/admin/complaintDetails/:id' element={<AdminComplaintDetails/>}/>
 <Route path='/admin/allStaff' element={<StaffManagement/>}/>
+<Route path='/admin/allStudents' element={<StudentManagement/>}/>
     </Routes>
     </div>
     

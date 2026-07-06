@@ -145,6 +145,7 @@ const [phoneNumber,setPhoneNumber]=useState("");
 <div className="d-flex justify-content-between mt-3">
     <button className="btn btn-danger" onClick={handleLogOut}>Logout</button>
     <button className="btn btn-warning text-light" onClick={()=>navigate("/admin/allStaff")}>Staff Management</button>
+    <button className="btn btn-primary" onClick={()=>navigate("/admin/allStudents")}>StudentManagement</button>
     <button className="btn btn-info text-light" onClick={()=>setIsShowModal(prev=>true)} disabled={isShowModal}>Add Staff</button>
     <button className="btn btn-success" onClick={()=>navigate("/admin/allComplaints")}>View All Complaints</button>
 </div>

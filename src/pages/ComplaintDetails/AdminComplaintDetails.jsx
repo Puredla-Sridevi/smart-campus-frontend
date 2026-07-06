@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom"
 import { getComplaintById, getComplaintHistory } from "../../services/complaintService";
 import { createComment, getComments } from "../../services/commentService";
+import { getStaff } from "../../services/userService";
 
 export const AdminComplaintDetails=()=>{
     const [currentHistoryPages,setCurrentHistoryPages]=useState(0);
@@ -95,6 +96,9 @@ setIsLoading(false);
           <h3 className="text-primary text-center card-title">{complaint.title}</h3>
               <p className="text-primary"><strong className="text-success me-2">Student Name :</strong>{complaint.studentName}</p>
             <p className="text-primary"><strong className="text-success me-2">Assigned Staff :</strong>{complaint.assignedStaffName ?? "Not Assigned"}</p>
+            <select className="form-select">
+                <option value=""></option>
+            </select>
             <p className="text-primary"><strong className="text-success me-2">Description :</strong>{complaint.description}</p>
           <p><strong className="text-success me-2">Complaint Status :</strong><span  className={`badge ms-2 ${statusColor}`}>{complaint.complaintStatus}</span></p>    
          <p><strong className="text-success me-2">ComplaintPriority :</strong><span  className={`badge ms-2 ${priorityColor}`}>{complaint.complaintPriority}</span></p>
@@ -159,8 +163,8 @@ setIsLoading(false);
                           
                         <div className="d-flex justify-content-between mt-3">
                        <button className="btn btn-primary" onClick={()=>setCurrentHistoryPages(prev=>prev-1)} disabled={currentHistoryPages===0}>prev</button>
-                       <p className="text-muted"> page {currentHistoryPages+1} of {totalPages}</p>
-                       <button className="btn btn-primary" onClick={()=>setCurrentHistoryPages(prev=>prev+1)} disabled={currentHistoryPages===totalPages-1}>next</button>
+                       <p className="text-muted"> page {totalPages===0 ? "0" :currentHistoryPages+1} of {totalPages}</p>
+                       <button className="btn btn-primary" onClick={()=>setCurrentHistoryPages(prev=>prev+1)} disabled={currentHistoryPages===totalPages-1 || totalPages===0}>next</button>
                     </div>
 
         </div>
