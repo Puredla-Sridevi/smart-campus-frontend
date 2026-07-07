@@ -11,4 +11,7 @@ const blockUser=(id,blockedData)=>{
 const getStudents=()=>{
     return api.get("/users/admin/student");
 }
-export {getStaff,createStaff,blockUser,getStudents};
+const getAllStaff=()=>{
+    return api.get("/users/admin/staff/all");
+}
+export {getStaff,createStaff,blockUser,getStudents,getAllStaff};

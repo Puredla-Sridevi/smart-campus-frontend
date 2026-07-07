@@ -1,18 +1,46 @@
 import { useState,useEffect } from "react"
-import { getAllComplaints, getComplaintById, getMyComplaints } from "../../services/complaintService";
+import { filterComplaints, getAllComplaints, getComplaintById, getMyComplaints, searchComplaints } from "../../services/complaintService";
 import { useNavigate } from "react-router-dom";
 
 export const AllComplaints=()=>{
     const [complaints,setComplaints]=useState([]);
     const [currentPage,setCurrentPage]=useState(0);
     const [totalPages,setTotalPages]=useState(0);
+    const [searchKeyword,setSearchKeyword]=useState("");
+    const  [searchText,setSearchText]=useState("")
+    const[selectedStatus,setSelectedStatus]=useState("");
+    const [selectedPriority, setSelectedPriority] = useState("");
+    const [sortBy,setSortBy]=useState("id");
+    const [sortDir,setSortDir]=useState("ASC");
     const navigate=useNavigate();
     useEffect(()=>{
         const fetchComplaints=async()=>{
             try{
- const response =await getAllComplaints(currentPage);
- setComplaints(response.data.content);
- setTotalPages(response.data.totalPages);
+              if (
+    searchKeyword.trim() ||
+    selectedStatus ||
+    selectedPriority
+) {
+
+    const response = await filterComplaints(
+        {
+            keyword: searchKeyword,
+            status: selectedStatus,
+            priority: selectedPriority
+        },
+        currentPage,sortBy,sortDir
+    );
+
+    setComplaints(response.data.content);
+    setTotalPages(response.data.totalPages);
+
+} else {
+
+    const response = await getAllComplaints(currentPage,sortBy,sortDir);
+
+    setComplaints(response.data.content);
+    setTotalPages(response.data.totalPages);
+}
             }catch(error){
                 if(error.response?.status===403){
                     alert("Access Denied");
@@ -32,13 +60,63 @@ alert(firstError);
 
         }
         fetchComplaints();
-    },[currentPage]);
+    },[currentPage,searchKeyword,selectedStatus,selectedPriority,sortBy,sortDir]);
 // useEffect(()=>{
 //     console.log(complaints)
 // },[complaints])
     return(
         <div className="container mt-5">
    <h1 className="text-center text-primary mb-4">All Complaints</h1>
+   <div className="d-flex justify-content-between mb-3">
+<input type="text" className="form-control" value={searchText} placeholder="Search..." onChange={(e)=>setSearchText(e.target.value)}/>
+   <button className="btn btn-success" onClick={()=>{setCurrentPage(0);setSearchKeyword(searchText)}}>Search</button>
+   </div>
+   <div className="d-flex justify-content-between mb-3">
+   <select className="form-select mb-3" value={selectedStatus} onChange={(e)=>{setSelectedStatus(e.target.value);setCurrentPage(0)}}>
+    <option value="">Select Status</option>
+    <option value="OPEN">OPEN</option>
+    <option value="IN_PROGRESS">IN_PROGRESS</option>
+    <option value="RESOLVED">RESOLVED</option>
+    <option value="REJECTED">REJECTED</option>
+   </select>
+   <select
+    className="form-select mb-3"
+    value={selectedPriority}
+    onChange={(e) => {
+        setSelectedPriority(e.target.value);
+        setCurrentPage(0);
+    }}
+>
+    <option value="">All Priorities</option>
+    <option value="LOW">LOW</option>
+    <option value="MEDIUM">MEDIUM</option>
+    <option value="HIGH">HIGH</option>
+</select>
+<select className="form-select mb-3" value={sortDir} onChange={(e)=>{setSortDir(e.target.value);setCurrentPage(0)}}>
+    <option value="ASC">ASC</option>
+    <option value="DESC">DESC</option>
+</select>
+<select
+    className="form-select mb-3"
+    value={sortBy}
+    onChange={(e) => {
+        setSortBy(e.target.value);
+        setCurrentPage(0);
+    }}
+>
+    <option value="id">ID</option>
+    <option value="createdAt">Created Date</option>
+    <option value="title">Title</option>
+</select>
+<button className="btn btn-secondary mb-3" onClick={()=>{
+    setSelectedStatus("");
+    setSelectedPriority("");
+    setSearchKeyword("");
+    setSearchText("");
+    setSortBy("id");
+    setSortDir("ASC")
+}}>Reset</button>
+</div>
    {
     complaints.length=== 0 ? <p className="text-center text-muted">No Complaints Found</p>
     :
@@ -82,8 +160,8 @@ alert(firstError);
     <button className="btn btn-primary" disabled={currentPage===0} onClick={()=>setCurrentPage(prev=>prev-1)}>
         Previous
     </button>
-    <span className="align-self-center">Page {currentPage+1} of {totalPages}</span>
-    <button className="btn btn-primary" disabled={currentPage===totalPages-1} onClick={()=>setCurrentPage(prev=>prev+1)}>
+    <span className="align-self-center">Page {totalPages===0 ? "0" :currentPage+1} of {totalPages}</span>
+    <button className="btn btn-primary" disabled={totalPages===0||currentPage===totalPages-1} onClick={()=>setCurrentPage(prev=>prev+1)}>
         next
     </button>
 

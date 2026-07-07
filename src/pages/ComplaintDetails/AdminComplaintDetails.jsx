@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom"
-import { getComplaintById, getComplaintHistory } from "../../services/complaintService";
+import { assignStaff, getComplaintById, getComplaintHistory } from "../../services/complaintService";
 import { createComment, getComments } from "../../services/commentService";
-import { getStaff } from "../../services/userService";
+import { getAllStaff, getStaff } from "../../services/userService";
 
 export const AdminComplaintDetails=()=>{
     const [currentHistoryPages,setCurrentHistoryPages]=useState(0);
@@ -15,6 +15,9 @@ export const AdminComplaintDetails=()=>{
     const [isCommentPosting,setIsCommentPosting]=useState(false);
     const {id}=useParams();
     const [message,setMessage]=useState("");
+    const [staffList,setStaffList]=useState([]);
+    const [selectedStaff,setSelectedStaff]=useState("");
+    const [isAssigning,setIsAssigning]=useState(false);
     const handlePostComment=async (e)=>{
         e.preventDefault();
          setIsCommentPosting(true);
@@ -41,12 +44,50 @@ return;
         }
        
     }
+    const handleAssignStaff=async ()=>{
+        if(!selectedStaff){
+    alert("Please select a staff");
+    return;
+}
+        const newStaff=staffList.find((staff)=>selectedStaff===staff.id);
+        if(complaint.assignedStaffName && complaint.assignedStaffName===newStaff.fullName){
+            alert("Can Assign to same Person");
+       return;
+        }
+        try{
+             setIsAssigning(true);
+      const response=await assignStaff(id,{"staffId":selectedStaff});
+      alert("Notification Sent..");
+      setComplaint(response.data);
+      const histResponse=await getComplaintHistory(id,currentHistoryPages);
+      setHistory(histResponse.data.content);
+      setTotalPages(histResponse.data.totalPages);
+      setIsAssigning(false);
+        }catch(error){
+            setIsAssigning(false);
+               if(error.response?.status===401){
+                alert("please login");
+                navigate("/login");
+                return;
+            }else if(error.response?.status===403){
+                alert("access denied");
+            navigate("/login");
+return;
+            }
+            const errors=error.response.data;
+            const firstError=Object.values(errors)[0];
+            alert("comment"+firstError)
+        }
+  
+    }
     useEffect(()=>{
  const fetchComplaint=async ()=>{
     try{
 const complaintResponse=await getComplaintById(id);
+const StaffResponse=await getAllStaff();
 const commentResponse=await getComments(id);
 const complaintHistoryResponse=await getComplaintHistory(id,currentHistoryPages);
+setStaffList(StaffResponse.data);
 setTotalPages(complaintHistoryResponse.data.totalPages);
 setHistory(complaintHistoryResponse.data.content);
 const complaintData=complaintResponse.data;
@@ -73,6 +114,21 @@ setIsLoading(false);
  };
  fetchComplaint();
     },[id,currentHistoryPages]);
+    useEffect(() => {
+
+    if (complaint.assignedStaffName) {
+
+        const assigned = staffList.find(
+            s => s.fullName === complaint.assignedStaffName
+        );
+
+        if (assigned) {
+            setSelectedStaff(assigned.id);
+        }
+    }
+
+}, [complaint, staffList]);
+    useEffect(()=>{console.log(staffList)},[staffList])
   
  const statusColor=complaint.complaintStatus==="OPEN" 
         ? "bg-success"
@@ -96,9 +152,15 @@ setIsLoading(false);
           <h3 className="text-primary text-center card-title">{complaint.title}</h3>
               <p className="text-primary"><strong className="text-success me-2">Student Name :</strong>{complaint.studentName}</p>
             <p className="text-primary"><strong className="text-success me-2">Assigned Staff :</strong>{complaint.assignedStaffName ?? "Not Assigned"}</p>
-            <select className="form-select">
-                <option value=""></option>
+            <select className="form-select" onChange={(e)=>setSelectedStaff(Number(e.target.value))} value={selectedStaff}>
+               <option value="">Select Staff</option>
+               {
+                staffList.map((staff)=>{
+                    return(<option value={staff.id} key={staff.id}>{staff.fullName}</option>)
+                })
+               }
             </select>
+            <button className="btn btn-primary mt-3 mb-3" onClick={handleAssignStaff} disabled={isAssigning}>Assign Staff</button>
             <p className="text-primary"><strong className="text-success me-2">Description :</strong>{complaint.description}</p>
           <p><strong className="text-success me-2">Complaint Status :</strong><span  className={`badge ms-2 ${statusColor}`}>{complaint.complaintStatus}</span></p>    
          <p><strong className="text-success me-2">ComplaintPriority :</strong><span  className={`badge ms-2 ${priorityColor}`}>{complaint.complaintPriority}</span></p>
@@ -159,8 +221,7 @@ setIsLoading(false);
                           </div>
                     }   
                         </div> 
-                        
-                          
+
                         <div className="d-flex justify-content-between mt-3">
                        <button className="btn btn-primary" onClick={()=>setCurrentHistoryPages(prev=>prev-1)} disabled={currentHistoryPages===0}>prev</button>
                        <p className="text-muted"> page {totalPages===0 ? "0" :currentHistoryPages+1} of {totalPages}</p>

@@ -19,10 +19,12 @@ import { AllComplaints } from './pages/Complaints/AllComplaints';
 import { AdminComplaintDetails } from './pages/ComplaintDetails/AdminComplaintDetails';
 import { StaffManagement } from './pages/admin/StaffManagement';
 import { StudentManagement } from './pages/admin/StudentManagement';
+import { Home } from './pages/Home/Home';
 function App() {
   return(
     <div className='container'>
     <Routes>
+      <Route path='/' element={<Home/>}/>
       <Route path="/login" element={<Login />}></Route>
      <Route path="/register" element={<Register />}></Route>
      <Route path='/verifyOtp' element={<VerifyOtp />}></Route>
