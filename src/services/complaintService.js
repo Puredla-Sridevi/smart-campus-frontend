@@ -57,8 +57,11 @@ url+=`&priority=${priority}`;
     }
     return api.get(url);
 }
+const updateComplaintPriorit=(id,priority)=>{
+    return api.put(`/complaints/${id}/priority`,priority)
+}
 export {createComplaint,getMyComplaints,getComplaintById,
     getComplaintHistory,getStudentStats,getStaffStats,getComplaintAssignedToMe,
     getComplaintAssignedToMeById,updateComplaintStatus,
     getAdminStats,getAllComplaints,assignStaff,searchComplaints,
-    filterByStatus,filterByPriority,filterComplaints};
+    filterByStatus,filterByPriority,filterComplaints,updateComplaintPriorit};

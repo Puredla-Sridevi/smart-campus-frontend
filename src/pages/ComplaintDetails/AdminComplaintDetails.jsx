@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom"
-import { assignStaff, getComplaintById, getComplaintHistory } from "../../services/complaintService";
+import { assignStaff, getComplaintById, getComplaintHistory, updateComplaintPriorit } from "../../services/complaintService";
 import { createComment, getComments } from "../../services/commentService";
 import { getAllStaff, getStaff } from "../../services/userService";
 
@@ -18,6 +18,8 @@ export const AdminComplaintDetails=()=>{
     const [staffList,setStaffList]=useState([]);
     const [selectedStaff,setSelectedStaff]=useState("");
     const [isAssigning,setIsAssigning]=useState(false);
+    const [selectedPriority,setSelectedPriority]=useState("");
+    const [isUpdatingPriority, setIsUpdatingPriority] = useState(false);
     const handlePostComment=async (e)=>{
         e.preventDefault();
          setIsCommentPosting(true);
@@ -43,6 +45,37 @@ return;
             alert("comment"+firstError)
         }
        
+    }
+    const handleChangePriority=async()=>{
+        if(complaint.complaintPriority===selectedPriority){
+            alert("cant assign same priority !");
+            return;
+        }
+        try{
+            setIsUpdatingPriority(true);
+             const response=await updateComplaintPriorit(id,{complaintPriority:selectedPriority});
+              setComplaint(response.data);
+              const histResponse=await getComplaintHistory(id,currentHistoryPages);
+              setTotalPages(histResponse.data.totalPages);
+              setHistory(histResponse.data.content);
+              setIsUpdatingPriority(false);
+        }catch(error){
+            setIsUpdatingPriority(false)
+             if(error.response?.status===401){
+                alert("please login");
+                navigate("/login");
+                return;
+            }else if(error.response?.status===403){
+                alert("access denied");
+            navigate("/login");
+return;
+            }
+            const errors=error.response.data;
+            const firstError=Object.values(errors)[0];
+            alert("comment"+firstError)
+        }
+        
+             
     }
     const handleAssignStaff=async ()=>{
         if(!selectedStaff){
@@ -92,6 +125,7 @@ setTotalPages(complaintHistoryResponse.data.totalPages);
 setHistory(complaintHistoryResponse.data.content);
 const complaintData=complaintResponse.data;
 setComplaint(complaintData);
+setSelectedPriority(complaintData.complaintPriority);
 setComments(commentResponse.data);
 setIsLoading(false);
     }catch(error){
@@ -164,6 +198,12 @@ setIsLoading(false);
             <p className="text-primary"><strong className="text-success me-2">Description :</strong>{complaint.description}</p>
           <p><strong className="text-success me-2">Complaint Status :</strong><span  className={`badge ms-2 ${statusColor}`}>{complaint.complaintStatus}</span></p>    
          <p><strong className="text-success me-2">ComplaintPriority :</strong><span  className={`badge ms-2 ${priorityColor}`}>{complaint.complaintPriority}</span></p>
+         <select className="form-select" value={selectedPriority} onChange={(e)=>setSelectedPriority(e.target.value)}>
+            <option value={"LOW"}>LOW</option>
+            <option value={"MEDIUM"}>MEDIUM</option>
+            <option value={"HIGH"}>HIGH</option>
+         </select>
+         <button className="btn btn-primary my-3"  disabled={isUpdatingPriority} onClick={handleChangePriority}>ChangePriority</button>
        <p className="text-primary mt-auto"><strong className="text-success me-2">CreatedAt :</strong>{new Date(complaint.createdAt).toLocaleString()}</p>
       
        </div>
